@@ -81,7 +81,9 @@ public class Campanha
 
     private decimal CalcularValorArrecadado()
     {
-       return _doacoes.Sum(d => d.Valor);
+        return _doacoes
+                  .Where(d => d.StatusDoacao == StatusDoacaoEnum.Efetuada)
+                  .Sum(d => d.Valor);
     }
 
 }

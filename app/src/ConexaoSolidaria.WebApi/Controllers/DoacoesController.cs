@@ -44,7 +44,9 @@ namespace ConexaoSolidaria.WebApi.Controllers
         public async Task<IActionResult> CriarDoacao([FromBody] CadastrarDoacaoDto doacao)
         {
             var sucesso = await _doacaoUseCase.CriarDoacaoAsync(doacao);
-            return Ok();
+            if (sucesso)
+               return Ok();
+            return BadRequest();
         }
     }
 }

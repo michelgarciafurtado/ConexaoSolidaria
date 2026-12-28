@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ConexaoSolidaria.Dominio.Entidades;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,5 +10,6 @@ public class DoacaoDto
     public Guid CampanhaId { get; init; }
     public Guid DoadorId { get; init; }
     public decimal Valor { get; init; }
-    public DateTime DataDoacao { get; init; } = DateTime.Today;
+    public DateTime DataDoacao { get; init; }
+    public StatusDoacaoEnum StatusDoacao { get; init; }
 }

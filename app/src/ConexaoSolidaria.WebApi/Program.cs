@@ -3,6 +3,7 @@ using ConexaoSolidaria.Aplicacao.UseCases;
 using ConexaoSolidaria.Dominio.Interfaces;
 using ConexaoSolidaria.Infra.Autenticacao;
 using ConexaoSolidaria.Infra.Conexao;
+using ConexaoSolidaria.Infra.Mensageria;
 using ConexaoSolidaria.Infra.Repositorios;
 using ConexaoSolidaria.WebApi.Converters;
 using ConexaoSolidaria.WebApi.Handlers;
@@ -105,6 +106,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
+
+builder.Services.AddRabbitMQ(builder.Configuration);
 
 var app = builder.Build();
 

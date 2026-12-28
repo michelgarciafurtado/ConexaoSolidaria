@@ -1,4 +1,5 @@
 ﻿using ConexaoSolidaria.Aplicacao.Dto;
+using ConexaoSolidaria.Aplicacao.EventosIntegracao;
 using ConexaoSolidaria.Aplicacao.Excecoes;
 using ConexaoSolidaria.Aplicacao.Interfaces;
 using ConexaoSolidaria.Dominio.Interfaces;
@@ -8,9 +9,10 @@ using System.Text;
 
 namespace ConexaoSolidaria.Aplicacao.UseCases;
 
-public class DoacaoUseCase(IDoacaoRepository doacaoRepository) : IDoacaoUseCase
+public class DoacaoUseCase(IDoacaoRepository doacaoRepository, IPublicadorEventos publicador) : IDoacaoUseCase
 {
     private readonly IDoacaoRepository _doacaoRepository = doacaoRepository;
+    private readonly IPublicadorEventos _publicador = publicador;
     public async Task<bool> CriarDoacaoAsync(CadastrarDoacaoDto doacao)
     {
         var doacaoEntity = new Dominio.Entidades.Doacao
@@ -20,8 +22,24 @@ public class DoacaoUseCase(IDoacaoRepository doacaoRepository) : IDoacaoUseCase
             doacao.ValorDoacao,
             doacao.DataDoacao
         );
-        var sucesso = await _doacaoRepository.AdicionarDoacaoAsync(doacaoEntity);
-        return sucesso != null;
+        var doacaoSalva = await _doacaoRepository.AdicionarDoacaoAsync(doacaoEntity);
+        if (doacaoSalva is null)
+            return false;
+        
+            var pagamentoSolicitado = new PagamentosSolicitado
+                (
+                    Guid.NewGuid(),
+                    doacaoSalva.Id,
+                    doacaoSalva.DoadorId,
+                    doacaoSalva.CampanhaId,
+                    doacaoSalva.Valor,
+                    DateTimeOffset.UtcNow
+                );
+            await _publicador.PublicarAsync(
+                pagamentoSolicitado,
+                EventosRoutingKeys.PagamentoSolicitado);
+        
+        return true;
     }
 
     public async Task<IEnumerable<DoacaoDto>> ObterDoacoesPorCampanhaAsync(Guid id)
@@ -34,7 +52,8 @@ public class DoacaoUseCase(IDoacaoRepository doacaoRepository) : IDoacaoUseCase
             CampanhaId = d.CampanhaId,
             DoadorId = d.DoadorId,
             Valor = d.Valor,
-            DataDoacao = d.DataDoacao
+            DataDoacao = d.DataDoacao,
+            StatusDoacao = d.StatusDoacao
         });
     }
 
@@ -48,7 +67,8 @@ public class DoacaoUseCase(IDoacaoRepository doacaoRepository) : IDoacaoUseCase
             CampanhaId = d.CampanhaId,
             DoadorId = d.DoadorId,
             Valor = d.Valor,
-            DataDoacao = d.DataDoacao
+            DataDoacao = d.DataDoacao,
+            StatusDoacao = d.StatusDoacao
         });
     }
 }

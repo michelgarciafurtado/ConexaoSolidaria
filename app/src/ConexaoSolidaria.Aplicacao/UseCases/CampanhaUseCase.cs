@@ -67,7 +67,8 @@ public class CampanhaUseCase(ICampanhaRepository campanhaRepository) : ICampanha
                 CampanhaId = d.CampanhaId,
                 DoadorId = d.DoadorId,
                 Valor = d.Valor,
-                DataDoacao = d.DataDoacao
+                DataDoacao = d.DataDoacao,
+                StatusDoacao = d.StatusDoacao
             }).ToList()
         };
     }

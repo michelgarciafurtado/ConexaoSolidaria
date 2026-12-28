@@ -65,6 +65,9 @@ namespace ConexaoSolidaria.Infra.Migrations
                     b.Property<Guid>("DoadorId")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("StatusDoacao")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("Valor")
                         .HasColumnType("decimal(18,2)");
 
