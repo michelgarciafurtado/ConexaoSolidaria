@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "be5FsZRmW9U=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Michel\\Documents\\Estudos\\POSFIAP\\MODULO 5\\Projeto\\Fase5PosFiap\\app\\src\\ConexaoSolidaria.Aplicacao\\ConexaoSolidaria.Aplicacao.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Michel\\.nuget\\packages\\microsoft.aspnetcore.http.abstractions\\2.3.15\\microsoft.aspnetcore.http.abstractions.2.3.15.nupkg.sha512",
+    "C:\\Users\\Michel\\.nuget\\packages\\microsoft.aspnetcore.http.features\\2.3.14\\microsoft.aspnetcore.http.features.2.3.14.nupkg.sha512",
+    "C:\\Users\\Michel\\.nuget\\packages\\microsoft.extensions.primitives\\8.0.0\\microsoft.extensions.primitives.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
