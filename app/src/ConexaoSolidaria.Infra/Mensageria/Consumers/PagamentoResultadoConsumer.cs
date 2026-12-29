@@ -1,4 +1,5 @@
 ﻿using ConexaoSolidaria.Aplicacao.EventosIntegracao;
+using ConexaoSolidaria.Aplicacao.Excecoes;
 using ConexaoSolidaria.Aplicacao.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,7 +14,6 @@ using System.Text.Json;
 namespace ConexaoSolidaria.Infra.Mensageria.Consumers;
 
 public sealed class PagamentoResultadoConsumer(RabbitMQConexao conexao, 
-                                  IProcessarResultadoPagamentoUseCase useCase,
                                   RabbitMQTopologia topologia,
                                   IServiceScopeFactory scopeFactory,
                                   ILogger<PagamentoResultadoConsumer> logger): BackgroundService
@@ -73,17 +73,14 @@ public sealed class PagamentoResultadoConsumer(RabbitMQConexao conexao,
             evento.DoacaoId == Guid.Empty ||
             evento.PagamentoId == Guid.Empty)
         {
-            throw new JsonException(
-                "Identificadores do evento inválidos.");
+            throw new JsonException("Identificadores do evento inválidos.");
         }
 
         if (evento.Valor <= 0)
-            throw new JsonException(
-                "Valor do pagamento inválido.");
+            throw new JsonException("Valor do pagamento inválido.");
 
         if (evento.DataProcessamento == default)
-            throw new JsonException(
-                "Data de processamento inválida.");
+            throw new JsonException("Data de processamento inválida.");
 
         return evento;
     }
@@ -113,25 +110,19 @@ public sealed class PagamentoResultadoConsumer(RabbitMQConexao conexao,
         return evento;
     }
 
-    private async Task ProcessarEventoAsync(
-    BasicDeliverEventArgs ea,
-    CancellationToken ct)
+    private async Task ProcessarEventoAsync(BasicDeliverEventArgs ea, CancellationToken ct)
     {
+         await using var scope = scopeFactory.CreateAsyncScope();
+
+         var useCase = scope.ServiceProvider.GetRequiredService<IProcessarResultadoPagamentoUseCase>();
+
         switch (ea.RoutingKey)
         {
             case EventosRoutingKeys.PagamentoAprovado:
                 {
                     var evento = DesserializarAprovacao(ea.Body);
 
-                    await using var scope =
-                        scopeFactory.CreateAsyncScope();
-
-                    var useCase = scope.ServiceProvider
-                        .GetRequiredService<
-                            IProcessarResultadoPagamentoUseCase>();
-
-                    await useCase.ProcessarAprovacaoAsync(
-                        evento, ct);
+                    await useCase.ProcessarAprovacaoAsync(evento, ct);
 
                     break;
                 }
@@ -139,11 +130,6 @@ public sealed class PagamentoResultadoConsumer(RabbitMQConexao conexao,
             case EventosRoutingKeys.PagamentoRecusado:
                 {
                     var evento = DesserializarRecusa(ea.Body);
-
-                    await using var scope = scopeFactory.CreateAsyncScope();
-
-                    var useCase = scope.ServiceProvider
-                        .GetRequiredService<IProcessarResultadoPagamentoUseCase>();
 
                     await useCase.ProcessarRecusaAsync(evento, ct);
 
@@ -189,6 +175,20 @@ public sealed class PagamentoResultadoConsumer(RabbitMQConexao conexao,
             logger.LogError(
                 ex,
                 "Mensagem de resultado inválida. DeliveryTag: {DeliveryTag}",ea.DeliveryTag);
+
+            await channel.BasicNackAsync(
+                deliveryTag: ea.DeliveryTag,
+                multiple: false,
+                requeue: false,
+                cancellationToken: ct);
+
+            return;
+        }
+        catch (NaoEncontradoException ex)
+        {
+            logger.LogWarning(ex,
+                "Doação não encontrada. Descartando mensagem. DeliveryTag: {DeliveryTag}",
+                ea.DeliveryTag);
 
             await channel.BasicNackAsync(
                 deliveryTag: ea.DeliveryTag,

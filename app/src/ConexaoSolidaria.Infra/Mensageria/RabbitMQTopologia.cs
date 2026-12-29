@@ -28,6 +28,17 @@ public sealed class RabbitMQTopologia(RabbitMQConexao conexao)
             autoDelete: false,
             cancellationToken: ct
             );
+        await channel.QueueDeclareAsync(
+            queue: FilaSolicitacoes,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: new Dictionary<string, object?>
+            {
+                ["x-queue-type"] = "classic"
+            },
+            cancellationToken: ct);
+
         // Criação da fila de resultados
         await channel.QueueDeclareAsync(
             queue: FilaResultados,

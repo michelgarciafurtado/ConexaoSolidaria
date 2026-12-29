@@ -6,16 +6,15 @@ using ConexaoSolidaria.Dominio.Interfaces;
 
 namespace ConexaoSolidaria.Aplicacao.UseCases;
 
-public class ProcessarResultadoPagamentoUseCase(IDoacaoRepository doacaoRepository) : IProcessarResultadoPagamentoUseCase
+public sealed class ProcessarResultadoPagamentoUseCase(IDoacaoRepository doacaoRepository) : IProcessarResultadoPagamentoUseCase
 {
-    private readonly IDoacaoRepository _doacaoRepository = doacaoRepository;
+   
     public async Task ProcessarAprovacaoAsync(PagamentoAprovado evento, CancellationToken ct = default)
     {
         var doacao = await doacaoRepository.ObterDoacaoPorIdAsync(evento.DoacaoId);
 
         if (doacao is null)
-            throw new NaoEncontradoException(
-                "Doação não encontrada.");
+            throw new NaoEncontradoException("Doação não encontrada.");
 
         if (doacao.Valor != evento.Valor)
             throw new RegraNegocioException("O valor do pagamento não corresponde ao valor da doação.");

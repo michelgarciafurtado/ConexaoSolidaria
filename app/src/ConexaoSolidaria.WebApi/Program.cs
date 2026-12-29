@@ -4,6 +4,7 @@ using ConexaoSolidaria.Dominio.Interfaces;
 using ConexaoSolidaria.Infra.Autenticacao;
 using ConexaoSolidaria.Infra.Conexao;
 using ConexaoSolidaria.Infra.Mensageria;
+using ConexaoSolidaria.Infra.Mensageria.Consumers;
 using ConexaoSolidaria.Infra.Repositorios;
 using ConexaoSolidaria.WebApi.Converters;
 using ConexaoSolidaria.WebApi.Handlers;
@@ -32,6 +33,10 @@ builder.Services.AddScoped<IDoacaoUseCase, DoacaoUseCase>();
 
 builder.Services.AddScoped<IServicoToken, ServicoToken>();
 builder.Services.AddScoped<IServicoHashSenha, ServicoHashSenha>();
+
+builder.Services.AddScoped<IProcessarResultadoPagamentoUseCase, ProcessarResultadoPagamentoUseCase>();
+
+builder.Services.AddHostedService<PagamentoResultadoConsumer>();
 
 builder.Services.Configure<ConfiguracaoJwt>(builder.Configuration.GetSection("Jwt"));
 
