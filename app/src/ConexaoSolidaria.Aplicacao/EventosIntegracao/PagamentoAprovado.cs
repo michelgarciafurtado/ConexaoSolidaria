@@ -4,6 +4,11 @@ using System.Text;
 
 namespace ConexaoSolidaria.Aplicacao.EventosIntegracao;
 
-public class PagamentoAprovado
-{
-}
+public sealed record PagamentoAprovado
+(
+     Guid EventoId,
+    Guid DoacaoId,
+    Guid PagamentoId,
+    decimal Valor,
+    DateTimeOffset DataProcessamento
+);

@@ -4,6 +4,9 @@ using System.Text;
 
 namespace ConexaoSolidaria.Aplicacao.EventosIntegracao;
 
-public class PagamentoRecusado
-{
-}
+public sealed record PagamentoRecusado(
+    Guid EventoId,
+    Guid DoacaoId,
+    string Motivo,
+    DateTimeOffset DataProcessamento
+);

@@ -20,7 +20,22 @@ public class DoacaoRepository(AppDbConexao conexao) : IDoacaoRepository
         return doacao;
     }
 
-    public async Task<Doacao> ObterDoacaoPorId(Guid doacaoId)
+    public async Task AtualizarDoacaoAsync(Doacao doacao)
+    {
+        ArgumentNullException.ThrowIfNull(doacao);
+
+        var existeDoacao = await _conexao.Doacoes
+            .AsNoTracking()
+            .AnyAsync(d => d.Id == doacao.Id);
+
+        if (!existeDoacao)
+            throw new NaoEncontradoException($"Doação com Id {doacao.Id} não foi encontrada.");
+
+        _conexao.Doacoes.Update(doacao);
+        await _conexao.SaveChangesAsync();
+    }
+
+    public async Task<Doacao> ObterDoacaoPorIdAsync(Guid doacaoId)
     {
         if (doacaoId == Guid.Empty)
             throw new NaoEncontradoException($"O Id da doação é obrigatório doacao");
