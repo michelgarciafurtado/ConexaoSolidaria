@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ConexaoSolidaria.Infra.Mensageria;
+﻿namespace ConexaoSolidaria.Infra.Mensageria;
 
 public sealed class RabbitMQConfiguracao
 {

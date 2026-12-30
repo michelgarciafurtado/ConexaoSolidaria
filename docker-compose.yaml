@@ -1,0 +1,62 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: conexaosolidaria-rabbitmq
+    restart: unless-stopped
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RabbitMQ__UserName:?Informe o usuario}
+      RABBITMQ_DEFAULT_PASS: ${RabbitMQ__Password:?Informe a senha}
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  conexaosolidaria:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: conexaosolidaria:1.0
+    container_name: conexaosolidaria-api
+    restart: unless-stopped
+
+    ports:
+      - "8080:${ASPNETCORE_HTTP_PORTS}"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ASPNETCORE_HTTP_PORTS: ${ASPNETCORE_HTTP_PORTS}
+
+      Jwt__Key: ${Jwt__Key:?Informe a chave JWT}
+      Jwt__Issuer: ${Jwt__Issuer}
+      Jwt__Audience: ${Jwt__Audience}
+      Jwt__ExpiracaoEmMinutos: ${Jwt__ExpiracaoEmMinutos}
+
+      RabbitMQ__HostName: ${RabbitMQ__HostName}
+      RabbitMQ__Port: ${RabbitMQ__Port}
+      RabbitMQ__VirtualHost: ${RabbitMQ__VirtualHost}
+      RabbitMQ__UserName: ${RabbitMQ__UserName}
+      RabbitMQ__Password: ${RabbitMQ__Password}
+
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection}
+
+    volumes:
+      - sqlite_data:/data
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbitmq_data:
+  sqlite_data:

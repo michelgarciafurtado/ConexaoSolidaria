@@ -8,19 +8,23 @@ using ConexaoSolidaria.Infra.Mensageria.Consumers;
 using ConexaoSolidaria.Infra.Repositorios;
 using ConexaoSolidaria.WebApi.Converters;
 using ConexaoSolidaria.WebApi.Handlers;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "A connection string DefaultConnection não foi configurada.");
+}
+
 builder.Services.AddDbContext<AppDbConexao>(options =>
 {
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.UseSqlite(connectionString);
 });
 
 builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
@@ -38,41 +42,7 @@ builder.Services.AddScoped<IProcessarResultadoPagamentoUseCase, ProcessarResulta
 
 builder.Services.AddHostedService<PagamentoResultadoConsumer>();
 
-builder.Services.Configure<ConfiguracaoJwt>(builder.Configuration.GetSection("Jwt"));
-
-var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT key is not configured.");
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("JWT issuer is not configured.");
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("JWT audience is not configured.");
-
-var KeyBytes= Convert.FromBase64String(jwtKey);
-
-if(KeyBytes.Length < 32)
-{
-    throw new InvalidOperationException("JWT key must be at least 256 bits (32 bytes) long.");
-}
-
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(KeyBytes),
-
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-
-            RoleClaimType = ClaimTypes.Role,
-            NameClaimType = ClaimTypes.Name,
-
-            ClockSkew = TimeSpan.Zero
-        };
-    });
+builder.Services.AddJwt(builder.Configuration);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -115,6 +85,14 @@ builder.Services.AddProblemDetails();
 builder.Services.AddRabbitMQ(builder.Configuration);
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbConexao>();
+
+    await context.Database.MigrateAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
