@@ -1,0 +1,80 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "ConexaoSolidaria.Dominio/1.0.0": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Abstractions": "2.3.15"
+        },
+        "runtime": {
+          "ConexaoSolidaria.Dominio.dll": {}
+        }
+      },
+      "Microsoft.AspNetCore.Http.Abstractions/2.3.15": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Features": "2.3.14"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Microsoft.AspNetCore.Http.Abstractions.dll": {
+            "assemblyVersion": "2.3.15.0",
+            "fileVersion": "2.3.15.26321",
+            "localPath": "Microsoft.AspNetCore.Http.Abstractions.dll"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Http.Features/2.3.14": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Microsoft.AspNetCore.Http.Features.dll": {
+            "assemblyVersion": "2.3.14.0",
+            "fileVersion": "2.3.14.26302",
+            "localPath": "Microsoft.AspNetCore.Http.Features.dll"
+          }
+        }
+      },
+      "Microsoft.Extensions.Primitives/8.0.0": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Primitives.dll"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ConexaoSolidaria.Dominio/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.AspNetCore.Http.Abstractions/2.3.15": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-lrax8kPO2MHdWK4PWHUc+4rohnRBjd4tF4UYe1u8AOAi4w36hmu3JGEiAwrFqh/RA1taDg5GA472/8fvcEoO6g==",
+      "path": "microsoft.aspnetcore.http.abstractions/2.3.15",
+      "hashPath": "microsoft.aspnetcore.http.abstractions.2.3.15.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Http.Features/2.3.14": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-MnCscDrhd9Y4VcF5DZpeUC2yaOkM+GQMtnjmscizXcN8v2DLoA0b3XdBRpV1T0WwcN3aOZxiSsjqvGNw7yshpw==",
+      "path": "microsoft.aspnetcore.http.features/2.3.14",
+      "hashPath": "microsoft.aspnetcore.http.features.2.3.14.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Primitives/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+      "path": "microsoft.extensions.primitives/8.0.0",
+      "hashPath": "microsoft.extensions.primitives.8.0.0.nupkg.sha512"
+    }
+  }
+}

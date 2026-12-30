@@ -35,6 +35,11 @@ namespace ConexaoSolidaria.WebApi.Controllers
         public async Task<IActionResult> ObterMinhasDoacoes()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            
+            if (!Guid.TryParse(userId, out var doadorId))
+            {
+                return Unauthorized();
+            }
             var doacoes = await _doacaoUseCase.ObterDoacoesPorUsuarioAsync(Guid.Parse(userId));
             return Ok(doacoes);
         }

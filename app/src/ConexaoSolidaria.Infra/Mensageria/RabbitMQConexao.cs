@@ -10,7 +10,7 @@ public sealed class RabbitMQConexao : IAsyncDisposable
 {
     private readonly ConnectionFactory _factory;
     private readonly SemaphoreSlim _semaphore = new(1, 1);
-    private IConnection _conn;
+    private IConnection? _conn;
 
     public RabbitMQConexao(IOptions<RabbitMQConfiguracao> options)
     {
