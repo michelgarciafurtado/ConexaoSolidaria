@@ -1,0 +1,36 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+
+# Visual Studio Code
+.vscode/
+
+# Configurações sensíveis
+.env
+.env.*
+*.env
+!.env.example
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.key
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
